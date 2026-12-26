@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 계산기</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background: white;
+            width: 300px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+        }
+
+        #display {
+            width: 100%;
+            box-sizing: border-box;
+            height: 65px;
+            font-size: 28px;
+            text-align: right;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            height: 55px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #e9edf2;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #d5dce5;
+        }
+
+        .operator {
+            background: #dbeafe;
+        }
+
+        .equal {
+            background: #2563eb;
+            color: white;
+        }
+
+        .clear {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h1>나만의 계산기</h1>
+
+    <input type="text" id="display" value="0" readonly>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="operator" onclick="append('/')">÷</button>
+        <button class="operator" onclick="append('*')">×</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button onclick="append('.')">.</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <button onclick="append('0')" style="grid-column: span 4;">0</button>
+    </div>
+
+</div>
+
+<script>
+    const display = document.getElementById("display");
+
+    function append(value) {
+        if (display.value === "오류") {
+            display.value = "0";
+        }
+
+        if (display.value === "0" && value !== ".") {
+            display.value = value;
+        } else {
+            display.value += value;
+        }
+    }
+
+    function clearDisplay() {
+        display.value = "0";
+    }
+
+    function calculate() {
+        try {
+            const expression = display.value;
+
+            if (!/^[0-9+\-*/. ]+$/.test(expression)) {
+                throw new Error("잘못된 입력");
+            }
+
+            const result = Function(
+                '"use strict"; return (' + expression + ')'
+            )();
+
+            if (!Number.isFinite(result)) {
+                throw new Error("계산 오류");
+            }
+
+            display.value = String(
+                Math.round(result * 100000000) / 100000000
+            );
+
+        } catch (error) {
+            display.value = "오류";
+        }
+    }
+</script>
+
+</body>
+</html>
